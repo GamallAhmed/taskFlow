@@ -1,0 +1,109 @@
+<div class="max-w-7xl mx-auto">
+  
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">My Tasks</h1>
+    <p class="text-slate-500 text-sm mt-1">Manage your daily tasks and track your progress.</p>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-8">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="text-sm font-bold text-slate-700">Overall Progress</h3>
+      <span class="text-sm font-bold text-brand-primary">{{ taskService.progressStats().percent }}%</span>
+    </div>
+    <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+      <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500 ease-out"
+           [style.width.%]="taskService.progressStats().percent"></div>
+    </div>
+  </div>
+
+  <!-- Add Task Button -->
+  <div class="mb-8 flex justify-end">
+    <button 
+      (click)="showModal.set(true)"
+      class="px-6 py-2.5 bg-brand-primary hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add New Task
+    </button>
+  </div>
+
+  <!-- Three Columns -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Today's Tasks -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span class="text-2xl">📌</span>
+        <h2 class="text-lg font-bold text-slate-900">Today's Tasks</h2>
+        <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700">
+          {{ taskService.todayTasks().length }}
+        </span>
+      </div>
+      
+      <div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+        @for (task of taskService.todayTasks(); track task.id) {
+          <app-task-item [task]="task" />
+        } @empty {
+          <div class="text-center py-12">
+            <p class="text-4xl mb-2">🎉</p>
+            <p class="text-slate-500 text-sm">All done for today!</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Upcoming / Weekly Tasks -->
+    <section class="bg-gradient-to-br from-indigo-50 to-white rounded-2xl shadow-sm border border-indigo-200 p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span class="text-2xl">📅</span>
+        <h2 class="text-lg font-bold text-slate-900">Upcoming</h2>
+        <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700">
+          {{ taskService.weeklyTasks().length }}
+        </span>
+      </div>
+      
+      <div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+        @for (task of taskService.weeklyTasks(); track task.id) {
+          <app-task-item [task]="task" />
+        } @empty {
+          <div class="text-center py-12">
+            <p class="text-4xl mb-2">📭</p>
+            <p class="text-slate-500 text-sm">No upcoming tasks</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Completed Tasks -->
+    <section class="bg-gradient-to-br from-emerald-50 to-white rounded-2xl shadow-sm border border-emerald-200 p-6">
+      <div class="flex items-center gap-2 mb-5">
+        <span class="text-2xl">✅</span>
+        <h2 class="text-lg font-bold text-slate-900">Completed</h2>
+        <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">
+          {{ taskService.completedTasks().length }}
+        </span>
+      </div>
+      
+      <div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+        @for (task of taskService.completedTasks(); track task.id) {
+          <app-task-item [task]="task" />
+        } @empty {
+          <div class="text-center py-12">
+            <p class="text-4xl mb-2">📝</p>
+            <p class="text-slate-500 text-sm">Nothing completed yet</p>
+          </div>
+        }
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Task Modal -->
+  @if (showModal()) {
+    <app-task-modal (close)="showModal.set(false)" />
+  }
+
+</div>

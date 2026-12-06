@@ -1,0 +1,146 @@
+import { Service, signal, computed, effect, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Task, Priority, Category } from '../models/task.model';
+
+@Service()
+export class TaskService {
+  private _tasks = signal<Task[]>([]);
+  readonly tasks = this._tasks.asReadonly();
+  private platformId = inject(PLATFORM_ID);
+
+  // ✅ البحث
+  searchQuery = signal('');
+
+  // ✅ شريط التقدم
+  readonly progressStats = computed(() => {
+    const all = this._tasks();
+    const done = all.filter((t) => t.status === 'done').length;
+    const total = all.length;
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    return { total, done, percent };
+  });
+
+  readonly todayTasks = computed(() => {
+    const todayStr = new Date().toDateString();
+    const query = this.searchQuery().toLowerCase();
+    return this._tasks().filter(
+      (t) =>
+        t.status === 'pending' &&
+        t.dueDate.toDateString() === todayStr &&
+        t.title.toLowerCase().includes(query),
+    );
+  });
+
+  readonly completedTasks = computed(() => {
+    const query = this.searchQuery().toLowerCase();
+    return this._tasks().filter(
+      (t) => t.status === 'done' && t.title.toLowerCase().includes(query),
+    );
+  });
+
+  readonly weeklyTasks = computed(() => {
+    const todayStr = new Date().toDateString();
+    const query = this.searchQuery().toLowerCase();
+    return this._tasks().filter(
+      (t) =>
+        t.status === 'pending' &&
+        t.dueDate.toDateString() !== todayStr &&
+        t.title.toLowerCase().includes(query),
+    );
+  });
+
+  constructor() {
+    this._tasks.set(this.loadFromStorage());
+
+    if (isPlatformBrowser(this.platformId)) {
+      effect(() => {
+        localStorage.setItem('taskflow_tasks', JSON.stringify(this._tasks()));
+      });
+    }
+  }
+
+  addTask(
+    title: string,
+    priority: Priority,
+    category: Category,
+    description?: string,
+    dueDate: Date = new Date(),
+  ) {
+    const newTask: Task = {
+      id: crypto.randomUUID(),
+      title,
+      priority,
+      category,
+      description,
+      status: 'pending',
+      dueDate,
+    };
+    this._tasks.update((prev) => [...prev, newTask]);
+  }
+
+  toggleTask(id: string) {
+    this._tasks.update((prev) =>
+      prev.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status: t.status === 'done' ? 'pending' : 'done',
+              completedAt: t.status === 'done' ? undefined : new Date(),
+            }
+          : t,
+      ),
+    );
+  }
+
+  deleteTask(id: string) {
+    this._tasks.update((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  private loadFromStorage(): Task[] {
+    if (!isPlatformBrowser(this.platformId)) {
+      return [];
+    }
+
+    try {
+      const raw = localStorage.getItem('taskflow_tasks');
+      if (raw) {
+        return JSON.parse(raw).map((t: any) => ({
+          ...t,
+          dueDate: new Date(t.dueDate),
+          completedAt: t.completedAt ? new Date(t.completedAt) : undefined,
+        }));
+      }
+    } catch (e) {
+      console.error('Error loading tasks', e);
+    }
+
+    const today = new Date();
+    return [
+      {
+        id: '1',
+        title: 'Learn Angular Signals',
+        priority: 'high',
+        category: 'Development',
+        status: 'pending',
+        dueDate: today,
+      },
+      {
+        id: '2',
+        title: 'Review PR #42',
+        priority: 'medium',
+        category: 'Work',
+        status: 'pending',
+        dueDate: today,
+      },
+      {
+        id: '3',
+        title: 'Setup Project',
+        priority: 'high',
+        category: 'Work',
+        status: 'done',
+        dueDate: today,
+        completedAt: today,
+      },
+    ];
+  }
+}
