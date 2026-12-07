@@ -143,4 +143,27 @@ export class TaskService {
       },
     ];
   }
+  moveTask(taskId: string, targetList: 'today' | 'upcoming' | 'completed') {
+  this._tasks.update((prev) =>
+    prev.map((t) => {
+      if (t.id !== taskId) return t;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (targetList === 'completed') {
+        return { ...t, status: 'done', completedAt: new Date() };
+      }
+
+      if (targetList === 'today') {
+        return { ...t, status: 'pending', dueDate: today, completedAt: undefined };
+      }
+
+      // upcoming
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      return { ...t, status: 'pending', dueDate: tomorrow, completedAt: undefined };
+    })
+  );
+}
 }

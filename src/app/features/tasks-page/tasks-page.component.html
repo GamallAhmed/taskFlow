@@ -34,7 +34,13 @@
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     
     <!-- Today's Tasks -->
-    <section class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
+    <section 
+      cdkDropList
+      id="today"
+      [cdkDropListConnectedTo]="['upcoming', 'completed']"
+      (cdkDropListDropped)="drop($event, 'today')"
+      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-lg">📌</div>
@@ -45,9 +51,12 @@
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.todayTasks(); track task.id) {
-          <app-task-item [task]="task" />
+          <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
+            <app-task-item [task]="task" />
+            <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
+          </div>
         } @empty {
           <div class="text-center py-12">
             <p class="text-4xl mb-2">🎉</p>
@@ -58,7 +67,13 @@
     </section>
 
     <!-- Upcoming -->
-    <section class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
+    <section 
+      cdkDropList
+      id="upcoming"
+      [cdkDropListConnectedTo]="['today', 'completed']"
+      (cdkDropListDropped)="drop($event, 'upcoming')"
+      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-lg">📅</div>
@@ -69,9 +84,12 @@
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.weeklyTasks(); track task.id) {
-          <app-task-item [task]="task" />
+          <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
+            <app-task-item [task]="task" />
+            <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
+          </div>
         } @empty {
           <div class="text-center py-12">
             <p class="text-4xl mb-2">📭</p>
@@ -82,7 +100,13 @@
     </section>
 
     <!-- Completed -->
-    <section class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
+    <section 
+      cdkDropList
+      id="completed"
+      [cdkDropListConnectedTo]="['today', 'upcoming']"
+      (cdkDropListDropped)="drop($event, 'completed')"
+      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      
       <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-lg">✅</div>
@@ -93,9 +117,12 @@
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.completedTasks(); track task.id) {
-          <app-task-item [task]="task" />
+          <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
+            <app-task-item [task]="task" />
+            <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
+          </div>
         } @empty {
           <div class="text-center py-12">
             <p class="text-4xl mb-2">📝</p>

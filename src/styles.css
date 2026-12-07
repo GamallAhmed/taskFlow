@@ -82,3 +82,16 @@ body {
   .shadow-theme-md { box-shadow: var(--shadow-md); }
   .shadow-theme-lg { box-shadow: var(--shadow-lg); }
 }
+.cdk-drag-preview {
+  box-shadow: 0 12px 24px -4px rgb(15 23 42 / 0.2);
+  border-radius: 12px;
+  opacity: 0.9;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
