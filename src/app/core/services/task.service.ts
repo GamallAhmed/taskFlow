@@ -166,4 +166,75 @@ export class TaskService {
     })
   );
 }
+
+readonly weeklyChartData = computed(() => {
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const today = new Date();
+  const result: { day: string; count: number }[] = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+    const dateStr = date.toDateString();
+
+    const count = this._tasks().filter(
+      (t) => t.status === 'done' && t.completedAt?.toDateString() === dateStr
+    ).length;
+
+    result.push({
+      day: days[date.getDay()],
+      count,
+    });
+  }
+
+  return result;
+});
+
+// ✅ توزيع التاسكات على الفئات
+readonly categoryDistribution = computed(() => {
+  const distribution: Record<string, number> = {};
+  
+  this._tasks().forEach((t) => {
+    const cat = t.category || 'Other';
+    distribution[cat] = (distribution[cat] || 0) + 1;
+  });
+
+  return distribution;
+});
+
+// ✅ عداد الأيام المتتالية (Streak)
+readonly streakCount = computed(() => {
+  const completed = this._tasks().filter((t) => t.status === 'done' && t.completedAt);
+  if (completed.length === 0) return 0;
+
+  // مجموعة أيام فيها تاسكات مكتملة
+  const completedDays = new Set(
+    completed.map((t) => t.completedAt!.toDateString())
+  );
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  let streak = 0;
+  let checkDate = new Date(today);
+
+  // لو مفيش تاسك النهاردة، ابدأ من إمبارح
+  if (!completedDays.has(checkDate.toDateString())) {
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+
+  while (completedDays.has(checkDate.toDateString())) {
+    streak++;
+    checkDate.setDate(checkDate.getDate() - 1);
+  }
+
+  return streak;
+});
+
+// ✅ قائمة التاسكات المكتملة (مرتبة من الأحدث)
+readonly completedTasksList = computed(() =>
+  this._tasks()
+    .filter((t) => t.status === 'done' && t.completedAt)
+    .sort((a, b) => b.completedAt!.getTime() - a.completedAt!.getTime())
+);
 }
