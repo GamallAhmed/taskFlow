@@ -1,132 +1,165 @@
-<div class="max-w-7xl mx-auto space-y-7">
+<div class="max-w-7xl mx-auto space-y-5 md:space-y-7">
   
   <!-- Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
     <div>
-      <h1 class="text-3xl font-extrabold text-main tracking-tight">My Tasks</h1>
-      <p class="text-muted text-sm font-medium mt-1">Manage your daily tasks and track your progress.</p>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-main tracking-tight">My Tasks</h1>
+      <p class="text-muted text-xs md:text-sm font-medium mt-1">Manage your daily tasks and track your progress.</p>
     </div>
     <button 
-      (click)="showModal.set(true)"
-      class="px-6 py-3 rounded-xl text-white font-bold text-sm shadow-theme-md hover:shadow-theme-lg transition-all flex items-center justify-center gap-2"
+      (click)="editingTask.set(undefined); showModal.set(true)"
+      class="px-4 md:px-6 py-2.5 md:py-3 rounded-xl text-white font-bold text-xs md:text-sm shadow-theme-md hover:shadow-theme-lg transition-all flex items-center justify-center gap-2"
       style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
       </svg>
-      Add New Task
+      Add Task
     </button>
   </div>
 
   <!-- Progress Bar -->
-  <div class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
-    <div class="flex justify-between items-center mb-3">
-      <h3 class="text-sm font-bold text-muted uppercase tracking-wider">Overall Progress</h3>
-      <span class="text-2xl font-extrabold text-brand-primary">{{ taskService.progressStats().percent }}%</span>
+  <div class="bg-card rounded-2xl border border-default p-4 md:p-6 shadow-theme-sm">
+    <div class="flex justify-between items-center mb-2 md:mb-3">
+      <h3 class="text-xs md:text-sm font-bold text-muted uppercase tracking-wider">Overall Progress</h3>
+      <span class="text-lg md:text-2xl font-extrabold text-brand-primary">{{ taskService.progressStats().percent }}%</span>
     </div>
-    <div class="h-3 bg-input rounded-full overflow-hidden">
+    <div class="h-2 md:h-3 bg-input rounded-full overflow-hidden">
       <div class="h-full rounded-full transition-all duration-700 ease-out"
            style="background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);"
            [style.width.%]="taskService.progressStats().percent"></div>
     </div>
   </div>
 
-  <!-- Three Columns -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Dynamic Grid -->
+  <div 
+    class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6"
+    [ngClass]="taskService.overdueTasks().length > 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
     
-    <!-- Today's Tasks -->
+    <!-- 1. Overdue -->
+    @if (taskService.overdueTasks().length > 0) {
+      <section 
+        cdkDropList
+        id="overdue"
+        [cdkDropListConnectedTo]="['today', 'upcoming', 'completed']"
+        (cdkDropListDropped)="drop($event, 'today')"
+        class="bg-gradient-to-br from-red-50 to-white dark:from-red-500/10 dark:to-transparent 
+               rounded-2xl border-2 border-red-300 dark:border-red-500/50 p-4 md:p-6 shadow-theme-sm flex flex-col">
+        
+        <div class="flex items-center justify-between mb-4 md:mb-5">
+          <div class="flex items-center gap-2 md:gap-2.5">
+            <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-red-100 dark:bg-red-500/20 flex items-center justify-center text-base md:text-lg animate-pulse">⚠️</div>
+            <h2 class="text-sm md:text-base font-extrabold text-red-600 dark:text-red-400">Overdue</h2>
+          </div>
+          <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-300">
+            {{ taskService.overdueTasks().length }}
+          </span>
+        </div>
+        
+        <div class="space-y-2 md:space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
+          @for (task of taskService.overdueTasks(); track task.id) {
+            <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
+              <app-task-item [task]="task" (edit)="openEditModal($event)" />
+              <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-red-500 rounded-xl h-16 mt-2"></div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- 2. Today -->
     <section 
       cdkDropList
       id="today"
-      [cdkDropListConnectedTo]="['upcoming', 'completed']"
+      [cdkDropListConnectedTo]="['upcoming', 'completed', 'overdue']"
       (cdkDropListDropped)="drop($event, 'today')"
-      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      class="bg-card rounded-2xl border border-default p-4 md:p-6 shadow-theme-sm flex flex-col">
       
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-lg">📌</div>
-          <h2 class="text-base font-extrabold text-main">Today</h2>
+      <div class="flex items-center justify-between mb-4 md:mb-5">
+        <div class="flex items-center gap-2 md:gap-2.5">
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-base md:text-lg">📌</div>
+          <h2 class="text-sm md:text-base font-extrabold text-main">Today</h2>
         </div>
-        <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
           {{ taskService.todayTasks().length }}
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
+      <div class="space-y-2 md:space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.todayTasks(); track task.id) {
           <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
-            <app-task-item [task]="task" />
+            <app-task-item [task]="task" (edit)="openEditModal($event)" />
             <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
           </div>
         } @empty {
-          <div class="text-center py-12">
-            <p class="text-4xl mb-2">🎉</p>
-            <p class="text-muted text-sm font-medium">All done for today!</p>
+          <div class="text-center py-8 md:py-12">
+            <p class="text-3xl md:text-4xl mb-2">🎉</p>
+            <p class="text-muted text-xs md:text-sm font-medium">All done for today!</p>
           </div>
         }
       </div>
     </section>
 
-    <!-- Upcoming -->
+    <!-- 3. Upcoming -->
     <section 
       cdkDropList
       id="upcoming"
-      [cdkDropListConnectedTo]="['today', 'completed']"
+      [cdkDropListConnectedTo]="['today', 'completed', 'overdue']"
       (cdkDropListDropped)="drop($event, 'upcoming')"
-      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      class="bg-card rounded-2xl border border-default p-4 md:p-6 shadow-theme-sm flex flex-col">
       
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-lg">📅</div>
-          <h2 class="text-base font-extrabold text-main">Upcoming</h2>
+      <div class="flex items-center justify-between mb-4 md:mb-5">
+        <div class="flex items-center gap-2 md:gap-2.5">
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-base md:text-lg">📅</div>
+          <h2 class="text-sm md:text-base font-extrabold text-main">Upcoming</h2>
         </div>
-        <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300">
+        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300">
           {{ taskService.weeklyTasks().length }}
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
+      <div class="space-y-2 md:space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.weeklyTasks(); track task.id) {
           <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
-            <app-task-item [task]="task" />
+            <app-task-item [task]="task" (edit)="openEditModal($event)" />
             <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
           </div>
         } @empty {
-          <div class="text-center py-12">
-            <p class="text-4xl mb-2">📭</p>
-            <p class="text-muted text-sm font-medium">No upcoming tasks</p>
+          <div class="text-center py-8 md:py-12">
+            <p class="text-3xl md:text-4xl mb-2">📭</p>
+            <p class="text-muted text-xs md:text-sm font-medium">No upcoming tasks</p>
           </div>
         }
       </div>
     </section>
 
-    <!-- Completed -->
+    <!-- 4. Completed -->
     <section 
       cdkDropList
       id="completed"
-      [cdkDropListConnectedTo]="['today', 'upcoming']"
+      [cdkDropListConnectedTo]="['today', 'upcoming', 'overdue']"
       (cdkDropListDropped)="drop($event, 'completed')"
-      class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm flex flex-col">
+      class="bg-card rounded-2xl border border-default p-4 md:p-6 shadow-theme-sm flex flex-col">
       
-      <div class="flex items-center justify-between mb-5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-lg">✅</div>
-          <h2 class="text-base font-extrabold text-main">Completed</h2>
+      <div class="flex items-center justify-between mb-4 md:mb-5">
+        <div class="flex items-center gap-2 md:gap-2.5">
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-base md:text-lg">✅</div>
+          <h2 class="text-sm md:text-base font-extrabold text-main">Completed</h2>
         </div>
-        <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
+        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
           {{ taskService.completedTasks().length }}
         </span>
       </div>
       
-      <div class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
+      <div class="space-y-2 md:space-y-2.5 max-h-[480px] overflow-y-auto pr-1 flex-1">
         @for (task of taskService.completedTasks(); track task.id) {
           <div cdkDrag [cdkDragData]="task.id" class="cursor-grab active:cursor-grabbing">
-            <app-task-item [task]="task" />
-            <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-brand-primary rounded-xl h-16 mt-2"></div>
+            <app-task-item [task]="task" (edit)="openEditModal($event)" />
+            <div *cdkDragPlaceholder class="bg-input border-2 border-dashed border-emerald-500 rounded-xl h-16 mt-2"></div>
           </div>
         } @empty {
-          <div class="text-center py-12">
-            <p class="text-4xl mb-2">📝</p>
-            <p class="text-muted text-sm font-medium">Nothing completed yet</p>
+          <div class="text-center py-8 md:py-12">
+            <p class="text-3xl md:text-4xl mb-2">📝</p>
+            <p class="text-muted text-xs md:text-sm font-medium">Nothing completed yet</p>
           </div>
         }
       </div>
@@ -136,7 +169,9 @@
 
   <!-- Task Modal -->
   @if (showModal()) {
-    <app-task-modal (close)="showModal.set(false)" />
+    <app-task-modal 
+      [taskToEdit]="editingTask()" 
+      (close)="closeModal()" />
   }
 
 </div>

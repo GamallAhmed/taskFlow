@@ -1,7 +1,8 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Task } from '../../../core/models/task.model';
 import { TaskService } from '../../../core/services/task.service';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-task-item',
@@ -46,8 +47,17 @@ import { TaskService } from '../../../core/services/task.service';
         </div>
       </div>
 
+      <!-- ✅ Edit Button -->
+      <button (click)="onEdit()" 
+              class="opacity-0 group-hover:opacity-100 text-subtle hover:text-brand-primary transition-all p-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+      </button>
+
       <!-- Delete Button -->
-      <button (click)="remove()" 
+      <button (click)="confirmDelete.set(true)" 
               class="opacity-0 group-hover:opacity-100 text-subtle hover:text-red-500 transition-all p-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
@@ -55,12 +65,67 @@ import { TaskService } from '../../../core/services/task.service';
         </svg>
       </button>
     </div>
+
+    <!-- Confirm Delete Modal -->
+    @if (confirmDelete()) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+           (click)="confirmDelete.set(false)">
+        <div class="bg-card rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-default"
+             (click)="$event.stopPropagation()">
+          
+          <div class="flex items-start gap-3 mb-5">
+            <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-500/20 flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-main">Delete Task?</h3>
+              <p class="text-sm text-muted font-medium mt-1">This action cannot be undone.</p>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button (click)="confirmDelete.set(false)"
+                    class="flex-1 px-4 py-2.5 bg-input border border-default text-muted font-bold text-sm rounded-xl hover:bg-main transition-colors">
+              Cancel
+            </button>
+            <button (click)="confirmRemove()"
+                    class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold text-sm rounded-xl transition-colors">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `
 })
 export class TaskItemComponent {
   @Input({ required: true }) task!: Task;
-  private svc = inject(TaskService);
+  @Output() edit = new EventEmitter<Task>(); // ← ضيف ده
 
-  toggle() { this.svc.toggleTask(this.task.id); }
-  remove() { this.svc.deleteTask(this.task.id); }
+  private svc = inject(TaskService);
+  private toast = inject(ToastService);
+
+  confirmDelete = signal(false);
+
+  toggle() {
+    this.svc.toggleTask(this.task.id);
+    const isDone = this.task.status === 'pending';
+    this.toast.show(
+      isDone ? 'Task completed! ✅' : 'Task moved back to pending',
+      'success'
+    );
+  }
+
+  onEdit() {
+    this.edit.emit(this.task); // ← ضيف ده
+  }
+
+  confirmRemove() {
+    this.svc.deleteTask(this.task.id);
+    this.confirmDelete.set(false);
+    this.toast.show('Task deleted', 'error');
+  }
 }

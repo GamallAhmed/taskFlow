@@ -6,13 +6,13 @@ export const routes: Routes = [
   { 
     path: 'tasks', 
     component: TasksPageComponent, 
-    title: 'My Tasks - TaskFlow' 
+    title: 'My Tasks - Taskly'  // ← غير هنا
   },
   { 
     path: 'analytics', 
     loadComponent: () => import('./features/analytics-page/analytics-page.component')
       .then(m => m.AnalyticsPageComponent), 
-    title: 'Analytics - TaskFlow' 
+    title: 'Analytics - Taskly'  // ← غير هنا
   },
   { path: '**', redirectTo: 'tasks' },
 ];
