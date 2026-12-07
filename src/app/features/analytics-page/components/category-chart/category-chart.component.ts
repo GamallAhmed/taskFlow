@@ -40,7 +40,7 @@ export class CategoryChartComponent implements AfterViewInit {
   private platformId = inject(PLATFORM_ID); // ← ضيف
   private chart?: Chart;
 
-  private colors = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+  private colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6'];
 
   legendItems() {
     const dist = this.taskService.categoryDistribution();
@@ -87,8 +87,8 @@ export class CategoryChartComponent implements AfterViewInit {
         plugins: {
           legend: { display: false },
           tooltip: {
-            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' as const },
-            bodyFont: { family: 'Plus Jakarta Sans' },
+            titleFont: { family: 'Inter', weight: 'bold' as const },
+            bodyFont: { family: 'Inter' },
             padding: 12,
             cornerRadius: 8,
           },

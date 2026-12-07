@@ -1,65 +1,112 @@
 @import "tailwindcss";
 
+/* Make Tailwind's `dark:` variant follow the `.dark` class set by ThemeService
+   (Tailwind v4 defaults to the OS preference otherwise) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* خط احترافي وواضح */
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  
-  /* لون البراند الأساسي - بنفسجي غني */
-  --color-brand-primary: #6366f1;
-  --color-brand-hover: #4f46e5;
-  --color-brand-light: #eef2ff;
+  /* Typography: Inter for UI text, Sora for headings & brand */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+
+  /* Brand – deep iris */
+  --color-brand-primary: #4f46e5;
+  --color-brand-hover: #4338ca;
+  --color-brand-light: #eef0ff;
 }
 
 /* ============ LIGHT MODE ============ */
 :root {
-  --color-bg-main: #f4f6fb;        /* خلفية الصفحة */
-  --color-bg-card: #ffffff;         /* خلفية الكروت */
-  --color-bg-input: #f8fafc;        /* خلفية الـ inputs */
-  
-  --color-border: #e5e9f2;          /* الحدود */
-  --color-border-strong: #cbd5e1;
-  
-  --color-text-main: #0f172a;       /* النص الأساسي */
-  --color-text-muted: #475569;      /* النص الثانوي */
-  --color-text-subtle: #94a3b8;     /* النص الباهت */
-  
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
-  --shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.12);
+  --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --brand-gradient-wide: linear-gradient(90deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+  --brand-glow: 0 8px 20px -6px rgb(79 70 229 / 0.45);
+
+  --color-bg-main: #f5f6fa;         /* page background */
+  --color-bg-card: #ffffff;         /* cards */
+  --color-bg-input: #f1f3f8;        /* inputs / subtle surfaces */
+
+  --color-border: #e4e7ef;
+  --color-border-strong: #cdd3df;
+
+  --color-text-main: #0b1020;
+  --color-text-muted: #4a5468;
+  --color-text-subtle: #8a93a6;
+
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.03);
+  --shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.04);
+  --shadow-lg: 0 16px 32px -8px rgb(16 24 40 / 0.14);
 }
 
 /* ============ DARK MODE ============ */
 .dark {
-  --color-brand-primary: #818cf8;
-  --color-brand-hover: #a5b4fc;
-  --color-brand-light: #1e1b4b;
-  
-  --color-bg-main: #0b1120;         /* خلفية غامقة مريحة */
-  --color-bg-card: #151c2e;         /* الكروت */
-  --color-bg-input: #1e293b;        /* الـ inputs */
-  
-  --color-border: #2a3446;
-  --color-border-strong: #3b4759;
-  
-  --color-text-main: #f8fafc;
-  --color-text-muted: #cbd5e1;
-  --color-text-subtle: #64748b;
-  
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.5);
+  --color-brand-primary: #8b8cf8;
+  --color-brand-hover: #a5a6fb;
+  --color-brand-light: #34336a;
+
+  --brand-gradient: linear-gradient(135deg, #5b55f0 0%, #8b5cf6 100%);
+  --brand-gradient-wide: linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #d946ef 100%);
+  --brand-glow: 0 8px 24px -6px rgb(99 102 241 / 0.5);
+
+  --color-bg-main: #1e2230;
+  --color-bg-card: #272c3d;
+  --color-bg-input: #2f3548;
+
+  --color-border: #3a4157;
+  --color-border-strong: #4b5470;
+
+  --color-text-main: #edf0f7;
+  --color-text-muted: #bcc3d3;
+  --color-text-subtle: #8b94aa;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.28);
+  --shadow-lg: 0 16px 32px -8px rgb(0 0 0 / 0.38);
 }
 
 /* ============ BASE ============ */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
 body {
   background-color: var(--color-bg-main);
   color: var(--color-text-main);
   font-family: var(--font-sans);
   font-weight: 500;
-  letter-spacing: -0.011em;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  letter-spacing: -0.006em;
   transition: background-color 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Slim themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track { background: transparent; }
 
 /* ============ Custom Utility Classes ============ */
 @layer components {
@@ -69,23 +116,63 @@ body {
   .bg-brand-primary { background-color: var(--color-brand-primary); }
   .hover\:bg-brand-hover:hover { background-color: var(--color-brand-hover); }
   .bg-brand-light { background-color: var(--color-brand-light); }
-  
+
   .border-default { border-color: var(--color-border); }
   .border-strong { border-color: var(--color-border-strong); }
-  
+
   .text-main { color: var(--color-text-main); }
   .text-muted { color: var(--color-text-muted); }
   .text-subtle { color: var(--color-text-subtle); }
   .text-brand-primary { color: var(--color-brand-primary); }
-  
+
   .shadow-theme-sm { box-shadow: var(--shadow-sm); }
   .shadow-theme-md { box-shadow: var(--shadow-md); }
   .shadow-theme-lg { box-shadow: var(--shadow-lg); }
+
+  /* Brand gradient surfaces (buttons, logo, progress) */
+  .bg-brand-gradient { background-image: var(--brand-gradient); }
+  .bg-brand-gradient-wide { background-image: var(--brand-gradient-wide); }
+  .shadow-brand { box-shadow: var(--brand-glow); }
+
+  .text-brand-gradient {
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Primary call-to-action button */
+  .btn-brand {
+    background-image: var(--brand-gradient);
+    box-shadow: var(--brand-glow);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .btn-brand:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .btn-brand:active:not(:disabled) { transform: translateY(0); }
+
+  /* Logo tile glossy highlight */
+  .logo-mark {
+    position: relative;
+    background-image: var(--brand-gradient);
+    box-shadow: var(--brand-glow), inset 0 1px 0 rgb(255 255 255 / 0.25);
+    overflow: hidden;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.28), transparent 55%);
+    pointer-events: none;
+  }
 }
+
 .cdk-drag-preview {
-  box-shadow: 0 12px 24px -4px rgb(15 23 42 / 0.2);
+  box-shadow: 0 16px 32px -8px rgb(16 24 40 / 0.25);
   border-radius: 12px;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .cdk-drag-animating {
@@ -95,6 +182,7 @@ body {
 .cdk-drop-list-dragging .cdk-drag {
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
+
 @keyframes slide-in {
   from {
     transform: translateX(400px);

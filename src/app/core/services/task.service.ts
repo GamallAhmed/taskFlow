@@ -202,10 +202,6 @@ export class TaskService {
     }
 
     const today = new Date();
-    return [
-      { id: '1', title: 'Learn Angular Signals', priority: 'high', category: 'Development', status: 'pending', dueDate: today },
-      { id: '2', title: 'Review PR #42', priority: 'medium', category: 'Work', status: 'pending', dueDate: today },
-      { id: '3', title: 'Setup Project', priority: 'high', category: 'Work', status: 'done', dueDate: today, completedAt: today },
-    ];
+    return [];
   }
 }

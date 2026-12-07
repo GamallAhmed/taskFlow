@@ -14,4 +14,5 @@ import { ToastContainerComponent } from '../shared/components/toast-container/to
 export class LayoutComponent {
   taskService = inject(TaskService);
   themeService = inject(ThemeService);
+  currentYear = new Date().getFullYear();
 }

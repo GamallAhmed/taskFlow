@@ -60,8 +60,8 @@ export class WeeklyChartComponent implements AfterViewInit {
     if (!ctx) return;
 
     const gradient = ctx.createLinearGradient(0, 0, 0, 256);
-    gradient.addColorStop(0, '#6366f1');
-    gradient.addColorStop(1, '#8b5cf6');
+    gradient.addColorStop(0, '#7c3aed');
+    gradient.addColorStop(1, '#4f46e5');
 
     this.chart = new Chart(ctx, {
       type: 'bar',
@@ -84,9 +84,9 @@ export class WeeklyChartComponent implements AfterViewInit {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: isDark ? '#1e293b' : '#0f172a',
-            titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' as const },
-            bodyFont: { family: 'Plus Jakarta Sans' },
+            backgroundColor: isDark ? '#353b50' : '#0b1020',
+            titleFont: { family: 'Inter', weight: 'bold' as const },
+            bodyFont: { family: 'Inter' },
             padding: 12,
             cornerRadius: 8,
           },
@@ -95,16 +95,16 @@ export class WeeklyChartComponent implements AfterViewInit {
           x: {
             grid: { display: false },
             ticks: {
-              color: isDark ? '#94a3b8' : '#64748b',
-              font: { family: 'Plus Jakarta Sans', weight: 'bold' as const, size: 12 },
+              color: isDark ? '#a3abbe' : '#6b7489',
+              font: { family: 'Inter', weight: 'bold' as const, size: 12 },
             },
           },
           y: {
             beginAtZero: true,
-            grid: { color: isDark ? '#334155' : '#f1f5f9' },
+            grid: { color: isDark ? '#3a4157' : '#eef0f5' },
             ticks: {
-              color: isDark ? '#94a3b8' : '#64748b',
-              font: { family: 'Plus Jakarta Sans', size: 11 },
+              color: isDark ? '#a3abbe' : '#6b7489',
+              font: { family: 'Inter', size: 11 },
               stepSize: 1,
             },
           },
@@ -125,9 +125,9 @@ export class WeeklyChartComponent implements AfterViewInit {
       const yTicks = scales['y']?.ticks;
       const yGrid = scales['y']?.grid;
       
-      if (xTicks) xTicks.color = isDark ? '#94a3b8' : '#64748b';
-      if (yTicks) yTicks.color = isDark ? '#94a3b8' : '#64748b';
-      if (yGrid) yGrid.color = isDark ? '#334155' : '#f1f5f9';
+      if (xTicks) xTicks.color = isDark ? '#a3abbe' : '#6b7489';
+      if (yTicks) yTicks.color = isDark ? '#a3abbe' : '#6b7489';
+      if (yGrid) yGrid.color = isDark ? '#3a4157' : '#eef0f5';
     }
     
     this.chart.update();

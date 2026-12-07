@@ -8,8 +8,7 @@
     </div>
     <button 
       (click)="editingTask.set(undefined); showModal.set(true)"
-      class="px-4 md:px-6 py-2.5 md:py-3 rounded-xl text-white font-bold text-xs md:text-sm shadow-theme-md hover:shadow-theme-lg transition-all flex items-center justify-center gap-2"
-      style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+      class="btn-brand px-4 md:px-6 py-2.5 md:py-3 rounded-xl text-white font-bold text-xs md:text-sm flex items-center justify-center gap-2">
       <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
       </svg>
@@ -20,12 +19,11 @@
   <!-- Progress Bar -->
   <div class="bg-card rounded-2xl border border-default p-4 md:p-6 shadow-theme-sm">
     <div class="flex justify-between items-center mb-2 md:mb-3">
-      <h3 class="text-xs md:text-sm font-bold text-muted uppercase tracking-wider">Overall Progress</h3>
-      <span class="text-lg md:text-2xl font-extrabold text-brand-primary">{{ taskService.progressStats().percent }}%</span>
+      <h3 class="font-sans text-xs md:text-sm font-bold text-muted uppercase tracking-wider">Overall Progress</h3>
+      <span class="font-display text-lg md:text-2xl font-extrabold text-brand-primary">{{ taskService.progressStats().percent }}%</span>
     </div>
     <div class="h-2 md:h-3 bg-input rounded-full overflow-hidden">
-      <div class="h-full rounded-full transition-all duration-700 ease-out"
-           style="background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);"
+      <div class="h-full rounded-full transition-all duration-700 ease-out bg-brand-gradient-wide"
            [style.width.%]="taskService.progressStats().percent"></div>
     </div>
   </div>
@@ -76,10 +74,10 @@
       
       <div class="flex items-center justify-between mb-4 md:mb-5">
         <div class="flex items-center gap-2 md:gap-2.5">
-          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center text-base md:text-lg">📌</div>
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-brand-light flex items-center justify-center text-base md:text-lg">📌</div>
           <h2 class="text-sm md:text-base font-extrabold text-main">Today</h2>
         </div>
-        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-brand-light text-brand-primary">
           {{ taskService.todayTasks().length }}
         </span>
       </div>
@@ -109,10 +107,10 @@
       
       <div class="flex items-center justify-between mb-4 md:mb-5">
         <div class="flex items-center gap-2 md:gap-2.5">
-          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-base md:text-lg">📅</div>
+          <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-violet-100 dark:bg-violet-500/20 flex items-center justify-center text-base md:text-lg">📅</div>
           <h2 class="text-sm md:text-base font-extrabold text-main">Upcoming</h2>
         </div>
-        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300">
+        <span class="px-2 py-1 text-[10px] md:text-xs font-extrabold rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300">
           {{ taskService.weeklyTasks().length }}
         </span>
       </div>

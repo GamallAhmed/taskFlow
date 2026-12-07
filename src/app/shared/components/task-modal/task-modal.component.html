@@ -66,7 +66,7 @@
             <button (click)="category.set(cat)"
                     class="px-3 md:px-3.5 py-1.5 rounded-lg text-[11px] md:text-xs font-bold border transition-all"
                     [ngClass]="category() === cat 
-                      ? 'bg-brand-primary text-white border-transparent shadow-theme-sm' 
+                      ? 'bg-brand-gradient text-white border-transparent shadow-brand' 
                       : 'bg-input border-default text-muted hover:border-strong'">
               {{ cat }}
             </button>
@@ -83,8 +83,7 @@
       </button>
       <button (click)="save()" 
               [disabled]="!title().trim()"
-              class="flex-1 sm:flex-none px-4 md:px-6 py-2.5 text-white font-bold text-xs md:text-sm rounded-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-theme-md hover:shadow-theme-lg"
-              style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+              class="btn-brand flex-1 sm:flex-none px-4 md:px-6 py-2.5 text-white font-bold text-xs md:text-sm rounded-xl disabled:opacity-40 disabled:cursor-not-allowed">
         {{ isEditMode ? 'Save Changes' : 'Save Task' }}
       </button>
     </div>

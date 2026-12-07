@@ -25,7 +25,7 @@
     <div class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
       <h2 class="text-lg font-extrabold text-main mb-4">Streak Counter</h2>
       <div class="flex items-center gap-4">
-        <p class="text-5xl font-extrabold text-main">{{ taskService.streakCount() }}</p>
+        <p class="font-display text-5xl font-extrabold text-main">{{ taskService.streakCount() }}</p>
         <p class="text-4xl">🔥</p>
       </div>
       <p class="text-sm font-bold text-main mt-2">Days Streak</p>
@@ -35,7 +35,7 @@
     <!-- Total Done -->
     <div class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
       <h2 class="text-lg font-extrabold text-main mb-4">Tasks Completed</h2>
-      <p class="text-5xl font-extrabold text-emerald-500">{{ taskService.completedTasksList().length }}</p>
+      <p class="font-display text-5xl font-extrabold text-emerald-500">{{ taskService.completedTasksList().length }}</p>
       <p class="text-sm font-bold text-main mt-2">All Time</p>
       <p class="text-xs text-muted font-medium mt-1">Total tasks finished</p>
     </div>
@@ -43,7 +43,7 @@
     <!-- Total Tasks -->
     <div class="bg-card rounded-2xl border border-default p-6 shadow-theme-sm">
       <h2 class="text-lg font-extrabold text-main mb-4">Total Tasks</h2>
-      <p class="text-5xl font-extrabold text-brand-primary">{{ taskService.tasks().length }}</p>
+      <p class="font-display text-5xl font-extrabold text-brand-gradient">{{ taskService.tasks().length }}</p>
       <p class="text-sm font-bold text-main mt-2">All Tasks</p>
       <p class="text-xs text-muted font-medium mt-1">Including pending</p>
     </div>
