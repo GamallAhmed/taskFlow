@@ -1,16 +1,16 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TasksPageComponent } from '../features/tasks-page/tasks-page.component';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { TaskService } from '../core/services/task.service';
 import { ThemeService } from '../core/services/theme.service';
 
 @Component({
-  imports: [TasksPageComponent, FormsModule],
+  imports: [FormsModule, RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-layout',
   styleUrl: './layout.component.css',
   templateUrl: './layout.component.html',
 })
 export class LayoutComponent {
   taskService = inject(TaskService);
-  themeService = inject(ThemeService); 
+  themeService = inject(ThemeService);
 }
